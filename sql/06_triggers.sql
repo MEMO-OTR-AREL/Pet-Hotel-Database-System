@@ -258,3 +258,40 @@ BEGIN
     END
 END;
 GO
+GO
+
+CREATE OR ALTER TRIGGER check_cat_subtype
+ON cat
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN dog d ON i.pet_id = d.pet_id
+    )
+    BEGIN
+        THROW 50003, 'A pet cannot be both a cat and a dog.', 1;
+    END;
+END;
+GO
+
+CREATE OR ALTER TRIGGER check_dog_subtype
+ON dog
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN cat c ON i.pet_id = c.pet_id
+    )
+    BEGIN
+        THROW 50004, 'A pet cannot be both a dog and a cat.', 1;
+    END;
+END;
+GO
