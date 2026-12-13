@@ -186,3 +186,56 @@ CREATE TABLE payment (
     FOREIGN KEY (reservation_id) REFERENCES reservation(reservation_id)
 );
 GO
+
+-- Additional data integrity constraints
+
+ALTER TABLE pet WITH CHECK
+ADD CONSTRAINT CK_pet_weight
+CHECK (weight > 0);
+
+ALTER TABLE room WITH CHECK
+ADD CONSTRAINT CK_room_price
+CHECK (price_per_night > 0);
+
+ALTER TABLE room WITH CHECK
+ADD CONSTRAINT CK_room_capacity
+CHECK (capacity > 0);
+
+ALTER TABLE service WITH CHECK
+ADD CONSTRAINT CK_service_price
+CHECK (price >= 0);
+
+ALTER TABLE reservation_service WITH CHECK
+ADD CONSTRAINT CK_service_quantity
+CHECK (quantity > 0);
+
+ALTER TABLE payment WITH CHECK
+ADD CONSTRAINT CK_payment_amount
+CHECK (amount > 0);
+
+ALTER TABLE pet WITH CHECK
+ADD CONSTRAINT CK_pet_death_date
+CHECK (death_date IS NULL OR death_date >= birth_date);
+
+ALTER TABLE pet WITH CHECK
+ADD CONSTRAINT CK_pet_registration_date
+CHECK (registration_date >= birth_date);
+
+ALTER TABLE reservation WITH CHECK
+ADD CONSTRAINT CK_reservation_dates
+CHECK (check_out_date > check_in_date);
+
+ALTER TABLE vaccination WITH CHECK
+ADD CONSTRAINT CK_vaccination_dates
+CHECK (
+    next_dose_date IS NULL
+    OR next_dose_date >= vaccination_date
+);
+
+ALTER TABLE room
+ADD CONSTRAINT UQ_room_number UNIQUE (room_number);
+
+CREATE UNIQUE INDEX UX_payment_transaction_id
+ON payment(transaction_id)
+WHERE transaction_id IS NOT NULL;
+GO
